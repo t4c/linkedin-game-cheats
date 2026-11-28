@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026-11-28]
+### Fixed
+- **Sumbreaker:** Replaced unguided `Array.shift()` BFS with a bucketed best-first search (`O(1)` head index) and a `250k` expansion cap to prevent browser tab freezes on 4x4 boards.
+- **Sumbreaker:** Disallowed invalid moves onto empty (`null`) tiles so every planned step is a valid merge.
+
 ## [2026-11-27]
 ### Fixed
 - **Sumbreaker:** Added support for multiplier tiles (`×2`, `×4`, etc.) in DOM parsing and BFS state-space search.

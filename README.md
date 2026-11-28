@@ -149,11 +149,21 @@ javascript:(async () => {
 
   const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];
   const bfs = () => {
-    const q = [{ g: grid.map(r => [...r]), cnt: items.length, m: [] }];
+    const maxCnt = items.length;
+    const buckets = Array.from({ length: maxCnt + 1 }, () => []);
+    const heads = Array(maxCnt + 1).fill(0);
+    buckets[maxCnt].push({ g: grid.map(r => [...r]), m: [] });
     const vis = new Set([grid.flat().join(',')]);
-    while (q.length) {
-      const { g, cnt, m } = q.shift();
-      if (cnt === 1) return m;
+    let expanded = 0;
+    while (expanded < 250000) {
+      let curCnt = -1;
+      for (let c = 1; c <= maxCnt; c++) {
+        if (heads[c] < buckets[c].length) { curCnt = c; break; }
+      }
+      if (curCnt === -1) break;
+      const { g, m } = buckets[curCnt][heads[curCnt]++];
+      expanded++;
+      if (curCnt === 1) return m;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const v = g[r][c];
@@ -162,15 +172,19 @@ javascript:(async () => {
             const nr = r + dr, nc = c + dc;
             if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
             const tv = g[nr][nc];
-            const canMove = tv === null || (v > 0 && tv === v) || (v > 0 && tv < 0) || (v < 0 && tv > 0);
+            if (tv === null) continue;
+            const canMove = (v > 0 && tv === v) || (v > 0 && tv < 0) || (v < 0 && tv > 0);
             if (canMove) {
               const ng = g.map(row => [...row]);
               ng[r][c] = null;
-              ng[nr][nc] = tv === null ? v : (v > 0 && tv > 0 ? v * 2 : Math.abs(v * tv));
+              ng[nr][nc] = (v > 0 && tv > 0) ? v * 2 : Math.abs(v * tv);
               const k = ng.flat().join(',');
               if (!vis.has(k)) {
                 vis.add(k);
-                q.push({ g: ng, cnt: tv === null ? cnt : cnt - 1, m: [...m, [r, c, nr, nc]] });
+                const ncnt = curCnt - 1;
+                const nm = [...m, [r, c, nr, nc]];
+                if (ncnt === 1) return nm;
+                buckets[ncnt].push({ g: ng, m: nm });
               }
             }
           }

@@ -149,13 +149,15 @@ javascript:(async () => {
 
   const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];
   const bfs = () => {
-    const maxCnt = items.length;
+    const maxCnt = grid.flat().filter(v => v !== null).length;
+    if (maxCnt <= 1) return [];
     const buckets = Array.from({ length: maxCnt + 1 }, () => []);
     const heads = Array(maxCnt + 1).fill(0);
     buckets[maxCnt].push({ g: grid.map(r => [...r]), m: [] });
     const vis = new Set([grid.flat().join(',')]);
     let expanded = 0;
-    while (expanded < 250000) {
+    const t0 = performance.now();
+    while (expanded < 60000 && performance.now() - t0 < 2000) {
       let curCnt = -1;
       for (let c = 1; c <= maxCnt; c++) {
         if (heads[c] < buckets[c].length) { curCnt = c; break; }

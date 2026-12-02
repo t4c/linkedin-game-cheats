@@ -107,7 +107,11 @@ javascript:(async () => {
 
   if (!svgs.length || !svgs[0].t.length) return alert('Kein Sumbreak-Board gefunden!');
   const svg = svgs[0].s;
-  const texts = svgs[0].t;
+  svg.scrollIntoView({ block: 'center' });
+  await new Promise(r => setTimeout(r, 100));
+  const texts = [...svg.querySelectorAll('text')].filter(
+    e => /^(\d+|[×x]\d+)$/i.test((e.textContent || '').trim()) && e.getBoundingClientRect().width > 0
+  );
 
   const items = texts.map(el => {
     const r = el.getBoundingClientRect();

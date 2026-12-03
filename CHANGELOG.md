@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026-12-03]
+### Fixed
+- **Sumbreaker:** Added support for addition tiles (`+2`, `+4`, etc.) in SVG text parsing and BFS merge evaluation.
+
 ## [2026-11-28]
 ### Fixed
 - **Sumbreaker:** Replaced unguided `Array.shift()` BFS with a bucketed best-first search (`O(1)` head index) and a `250k` expansion cap to prevent browser tab freezes on 4x4 boards.

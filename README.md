@@ -100,7 +100,7 @@ javascript:(async () => {
     .map(s => ({
       s,
       t: [...s.querySelectorAll('text')].filter(
-        e => /^(\d+|[×x]\d+)$/i.test((e.textContent || '').trim()) && e.getBoundingClientRect().width > 0
+        e => /^(\d+|[×x+]\d+)$/i.test((e.textContent || '').trim()) && e.getBoundingClientRect().width > 0
       )
     }))
     .sort((a, b) => b.t.length - a.t.length);
@@ -110,13 +110,17 @@ javascript:(async () => {
   svg.scrollIntoView({ block: 'center' });
   await new Promise(r => setTimeout(r, 100));
   const texts = [...svg.querySelectorAll('text')].filter(
-    e => /^(\d+|[×x]\d+)$/i.test((e.textContent || '').trim()) && e.getBoundingClientRect().width > 0
+    e => /^(\d+|[×x+]\d+)$/i.test((e.textContent || '').trim()) && e.getBoundingClientRect().width > 0
   );
 
   const items = texts.map(el => {
     const r = el.getBoundingClientRect();
     const txt = el.textContent.trim();
-    const val = /^[×x]/i.test(txt) ? -parseInt(txt.slice(1), 10) : parseInt(txt, 10);
+    const val = /^[×x]/i.test(txt)
+      ? 'x' + parseInt(txt.slice(1), 10)
+      : /^\+/.test(txt)
+        ? '+' + parseInt(txt.slice(1), 10)
+        : parseInt(txt, 10);
     return {
       val,
       x: r.left + r.width / 2,
@@ -179,11 +183,20 @@ javascript:(async () => {
             if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
             const tv = g[nr][nc];
             if (tv === null) continue;
-            const canMove = (v > 0 && tv === v) || (v > 0 && tv < 0) || (v < 0 && tv > 0);
+            const isNum = x => typeof x === 'number';
+            const isOp = x => typeof x === 'string';
+            const canMove = (isNum(v) && tv === v) || (isNum(v) && isOp(tv)) || (isOp(v) && isNum(tv));
             if (canMove) {
               const ng = g.map(row => [...row]);
               ng[r][c] = null;
-              ng[nr][nc] = (v > 0 && tv > 0) ? v * 2 : Math.abs(v * tv);
+              if (isNum(v) && isNum(tv)) {
+                ng[nr][nc] = v * 2;
+              } else {
+                const num = isNum(v) ? v : tv;
+                const op = isOp(v) ? v : tv;
+                const opVal = parseInt(op.slice(1), 10);
+                ng[nr][nc] = op[0] === '+' ? num + opVal : num * opVal;
+              }
               const k = ng.flat().join(',');
               if (!vis.has(k)) {
                 vis.add(k);

@@ -179,7 +179,11 @@ javascript:(async () => {
           const v = g[r][c];
           if (v === null) continue;
           for (const [dr, dc] of dirs) {
-            const nr = r + dr, nc = c + dc;
+            let nr = r + dr, nc = c + dc;
+            while (nr >= 0 && nr < rows && nc >= 0 && nc < cols && g[nr][nc] === null) {
+              nr += dr;
+              nc += dc;
+            }
             if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
             const tv = g[nr][nc];
             if (tv === null) continue;

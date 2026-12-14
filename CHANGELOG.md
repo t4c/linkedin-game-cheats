@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [2026-12-14]
 ### Fixed
-- **Sumbreaker:** Restored sliding over empty (`null`) cells in BFS so distant pairs can merge across gaps.
+- **Sumbreaker:** Increased BFS expansion cap from `60k` (`2s`) to `300k` (`5s`) without sliding over empty cells, fixing `Keine Lösung gefunden!` on complex 4x4 boards.
 
 ## [2026-12-03]
 ### Fixed

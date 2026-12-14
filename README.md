@@ -165,7 +165,7 @@ javascript:(async () => {
     const vis = new Set([grid.flat().join(',')]);
     let expanded = 0;
     const t0 = performance.now();
-    while (expanded < 60000 && performance.now() - t0 < 2000) {
+    while (expanded < 300000 && performance.now() - t0 < 5000) {
       let curCnt = -1;
       for (let c = 1; c <= maxCnt; c++) {
         if (heads[c] < buckets[c].length) { curCnt = c; break; }
@@ -179,11 +179,7 @@ javascript:(async () => {
           const v = g[r][c];
           if (v === null) continue;
           for (const [dr, dc] of dirs) {
-            let nr = r + dr, nc = c + dc;
-            while (nr >= 0 && nr < rows && nc >= 0 && nc < cols && g[nr][nc] === null) {
-              nr += dr;
-              nc += dc;
-            }
+            const nr = r + dr, nc = c + dc;
             if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
             const tv = g[nr][nc];
             if (tv === null) continue;

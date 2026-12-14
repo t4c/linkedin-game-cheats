@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026-12-14]
+### Fixed
+- **Sumbreaker:** Restored sliding over empty (`null`) cells in BFS so distant pairs can merge across gaps.
+
 ## [2026-12-03]
 ### Fixed
 - **Sumbreaker:** Added support for addition tiles (`+2`, `+4`, etc.) in SVG text parsing and BFS merge evaluation.
